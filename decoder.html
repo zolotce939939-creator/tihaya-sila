@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дешифратор вечерних сигналов тела — Тихая сила</title>
+
+  <!-- Google Fonts: Lora (заголовки) и Manrope (интерфейс и тексты) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F6F3EC',
+            cream: '#FCFBF8',
+            sage: '#7A8F7C',
+            'sage-soft': '#EAF0EA',
+            pine: '#2B3D34',
+            'pine-light': '#43584D',
+            sand: '#E2DACB',
+            amber: '#C59555',
+            'amber-soft': '#F8F0E3',
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 28px -8px rgba(43, 61, 52, 0.07)',
+            card: '0 2px 12px -2px rgba(43, 61, 52, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Плавные переходы и деликатная анимация появления экранов */
+    body {
+      background-color: #F6F3EC;
+      color: #2B3D34;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Убираем стандартную синюю подсветку при тапе на мобильных */
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col items-center px-4 py-6 sm:py-10 selection:bg-sage-soft selection:text-pine">
+
+  <!-- Основной контейнер (mobile-first, комфортная ширина для чтения) -->
+  <div class="w-full max-w-xl flex flex-col gap-6">
+
+    <!-- Шапка приложения -->
+    <header class="text-center space-y-2">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cream border border-sand text-xs font-medium tracking-wide text-pine-light uppercase">
+        <span class="w-2 h-2 rounded-full bg-sage"></span>
+        Тихая сила
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-medium text-pine leading-snug">
+        Дешифратор вечерних сигналов тела
+      </h1>
+      <p class="text-sm sm:text-base text-pine-light max-w-md mx-auto leading-relaxed">
+        Спокойная пауза без запретов и чувства вины, чтобы услышать, чего на самом деле просит организм.
+      </p>
+    </header>
+
+    <!-- Навигация по 2 вкладкам -->
+    <nav class="bg-cream p-1.5 rounded-2xl border border-sand shadow-card grid grid-cols-2 gap-1.5" role="tablist" aria-label="Разделы приложения">
+      <button
+        id="tab-decoder"
+        role="tab"
+        aria-selected="true"
+        onclick="switchTab('decoder')"
+        class="py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 bg-pine text-cream shadow-sm"
+      >
+        Дешифратор
+      </button>
+      <button
+        id="tab-patterns"
+        role="tab"
+        aria-selected="false"
+        onclick="switchTab('patterns')"
+        class="py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 text-pine-light hover:text-pine hover:bg-linen/70 flex items-center justify-center gap-2"
+      >
+        <span>Мои паттерны</span>
+        <span id="entries-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-sage-soft text-pine font-semibold">0</span>
+      </button>
+    </nav>
+
+    <!-- ==================== ВКЛАДКА 1: ДЕШИФРАТОР ==================== -->
+    <main id="view-decoder" class="space-y-5">
+
+      <!-- Индикатор шагов -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span id="step-dot-1" class="h-2 w-8 rounded-full bg-sage transition-all duration-300"></span>
+          <span id="step-dot-2" class="h-2 w-2 rounded-full bg-sand transition-all duration-300"></span>
+          <span id="step-dot-3" class="h-2 w-2 rounded-full bg-sand transition-all duration-300"></span>
+        </div>
+        <span id="step-label" class="text-xs font-medium text-pine-light tracking-wide">Шаг 1 из 3 · Самоанализ</span>
+      </div>
+
+      <!-- ШАГ 1: Самоанализ желания -->
+      <section id="step-1" class="bg-cream rounded-3xl border border-sand p-5 sm:p-7 shadow-soft space-y-5 fade-in">
+        <div class="space-y-2">
+          <h2 class="font-serif text-xl sm:text-2xl text-pine leading-snug">
+            Остановитесь на 10 секунд. Какая мысль сейчас ближе всего к правде?
+          </h2>
+          <p class="text-sm text-pine-light leading-relaxed">
+            Здесь нет «правильного» или «плохого» ответа — просто выберите то, что откликается честнее всего.
+          </p>
+        </div>
+
+        <div id="states-list" class="grid grid-cols-1 gap-3">
+          <!-- Карточки состояний рендерятся через JS -->
+        </div>
+      </section>
+
+      <!-- ШАГ 2: Вкусовая палитра -->
+      <section id="step-2" class="hidden bg-cream rounded-3xl border border-sand p-5 sm:p-7 shadow-soft space-y-5 fade-in">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-2">
+            <h2 class="font-serif text-xl sm:text-2xl text-pine leading-snug">
+              А чего именно просит тело прямо сейчас?
+            </h2>
+            <p class="text-sm text-pine-light leading-relaxed">
+              Выберите вкус или ощущение, к которому тянется взгляд.
+            </p>
+          </div>
+          <button
+            onclick="goToStep(1)"
+            class="shrink-0 text-sm font-medium text-pine-light hover:text-pine px-3 py-2 rounded-xl hover:bg-linen transition-colors"
+          >
+            ← Назад
+          </button>
+        </div>
+
+        <div id="tastes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Карточки вкусов рендерятся через JS -->
+        </div>
+      </section>
+
+      <!-- ШАГ 3: Персональный перевод -->
+      <section id="step-3" class="hidden space-y-5 fade-in">
+
+        <!-- Карточка результата -->
+        <div class="bg-cream rounded-3xl border border-sand p-5 sm:p-7 shadow-soft space-y-6">
+          <!-- Плашка сохранения и выбранной связки -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-sand/70">
+            <div id="result-tags" class="flex flex-wrap gap-2">
+              <!-- Теги состояния и вкуса -->
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs text-sage font-medium">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Сохранено в ваш личный дневник (только на этом устройстве)
+            </span>
+          </div>
+
+          <!-- Блок 1: Перевод с языка нервной системы -->
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+              Перевод с языка нервной системы
+            </div>
+            <h3 id="result-headline" class="font-serif text-xl sm:text-2xl text-pine leading-snug"></h3>
+            <p id="result-translation" class="text-sm sm:text-base text-pine-light leading-relaxed"></p>
+          </div>
+
+          <!-- Блок 2: Бережный шаг на 60 секунд -->
+          <div class="bg-sage-soft/65 rounded-2xl border border-sage/25 p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-pine">
+              <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              Бережный шаг на 60 секунд
+            </div>
+            <p id="result-action" class="text-sm sm:text-base text-pine leading-relaxed font-medium"></p>
+          </div>
+
+          <!-- Кнопки действий -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button
+              onclick="resetDecoder()"
+              class="py-3.5 px-5 rounded-xl border border-sand bg-white hover:bg-linen text-pine font-medium text-sm sm:text-base transition-colors"
+            >
+              Пройти ещё раз
+            </button>
+            <button
+              onclick="switchTab('patterns')"
+              class="py-3.5 px-5 rounded-xl bg-pine hover:bg-pine-light text-cream font-medium text-sm sm:text-base transition-colors shadow-sm"
+            >
+              Посмотреть мои паттерны
+            </button>
+          </div>
+        </div>
+
+        <!-- Мягкая ссылка-плашка на канал МАКС «Тихая сила» -->
+        <a
+          href="https://max.ru/channel_tihaya_sila_anastasia"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center justify-between gap-4 bg-cream hover:bg-white rounded-2xl border border-sand p-4 sm:p-5 transition-all duration-200 shadow-card"
+        >
+          <div class="space-y-1">
+            <p class="text-sm sm:text-base font-medium text-pine group-hover:text-sage transition-colors">
+              Спокойные аутотренинги и практики — в канале «Тихая сила» в МАКС
+            </p>
+            <p class="text-xs text-pine-light">
+              Перейти в канал · max.ru/channel_tihaya_sila_anastasia
+            </p>
+          </div>
+          <span class="shrink-0 w-9 h-9 rounded-full bg-linen group-hover:bg-sage-soft flex items-center justify-center text-pine transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </span>
+        </a>
+      </section>
+    </main>
+
+    <!-- ==================== ВКЛАДКА 2: МОИ ПАТТЕРНЫ ==================== -->
+    <main id="view-patterns" class="hidden space-y-5 fade-in">
+
+      <!-- Переключатель периода -->
+      <div class="flex items-center justify-between gap-3 bg-cream p-2 rounded-2xl border border-sand shadow-card">
+        <button
+          id="period-7"
+          onclick="setPeriod(7)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all bg-sage-soft text-pine"
+        >
+          За неделю (7 дней)
+        </button>
+        <button
+          id="period-30"
+          onclick="setPeriod(30)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-pine-light hover:text-pine"
+        >
+          За месяц (30 дней)
+        </button>
+      </div>
+
+      <!-- Контейнер для пустого состояния (< 3 записей) -->
+      <section id="patterns-empty" class="hidden bg-cream rounded-3xl border border-sand p-6 sm:p-8 shadow-soft text-center space-y-5">
+        <div class="w-12 h-12 rounded-2xl bg-sage-soft text-sage mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div class="space-y-2 max-w-md mx-auto">
+          <h2 class="font-serif text-xl text-pine">
+            Рисунок ваших сигналов ещё складывается
+          </h2>
+          <p id="empty-count-text" class="text-sm sm:text-base text-pine-light leading-relaxed">
+            Чтобы увидеть устойчивый паттерн и получить готовую формулировку запроса, нужно хотя бы 3 отметки за выбранный период.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <button
+            onclick="switchTab('decoder')"
+            class="w-full sm:w-auto py-3 px-5 rounded-xl bg-pine hover:bg-pine-light text-cream text-sm font-medium transition-colors"
+          >
+            Сделать отметку сейчас
+          </button>
+          <button
+            onclick="loadDemoData()"
+            class="w-full sm:w-auto py-3 px-5 rounded-xl border border-sand bg-white hover:bg-linen text-pine text-sm font-medium transition-colors"
+          >
+            Загрузить пример (демо-данные за 3 недели)
+          </button>
+        </div>
+      </section>
+
+      <!-- Контейнер для полной аналитики (>= 3 записей) -->
+      <div id="patterns-content" class="hidden space-y-5">
+
+        <!-- Карточка ведущего паттерна и готового запроса -->
+        <section class="bg-cream rounded-3xl border border-sand p-5 sm:p-7 shadow-soft space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber">Ваш ведущий паттерн</span>
+            <span id="stats-total-pill" class="text-xs font-medium px-2.5 py-1 rounded-full bg-linen text-pine-light"></span>
+          </div>
+
+          <div class="space-y-2">
+            <h2 id="pattern-title" class="font-serif text-xl sm:text-2xl text-pine leading-snug"></h2>
+            <p id="pattern-description" class="text-sm sm:text-base text-pine-light leading-relaxed"></p>
+          </div>
+
+          <!-- Выделенная карточка: Готовая формулировка запроса -->
+          <div class="bg-amber-soft/75 rounded-2xl border border-amber/30 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-pine">
+                Готовая формулировка запроса
+              </span>
+              <span class="text-xs text-pine-light">Для себя или психолога</span>
+            </div>
+            <p id="pattern-request" class="font-serif italic text-sm sm:text-base text-pine leading-relaxed"></p>
+            <div class="pt-1">
+              <button
+                onclick="copyRequestText()"
+                class="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl bg-pine hover:bg-pine-light text-cream text-xs sm:text-sm font-medium transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Скопировать запрос
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Блок 1: Распределение состояний (триггеров) -->
+        <section class="bg-cream rounded-3xl border border-sand p-5 sm:p-6 shadow-card space-y-4">
+          <div class="space-y-1">
+            <h3 class="font-serif text-lg sm:text-xl text-pine">Что чаще всего запускает желание поесть</h3>
+            <p id="hunger-balance-note" class="text-xs sm:text-sm text-pine-light"></p>
+          </div>
+          <div id="chart-states" class="space-y-3.5">
+            <!-- Шкалы рендерятся через JS -->
+          </div>
+        </section>
+
+        <!-- Блок 2: Распределение вкусов -->
+        <section class="bg-cream rounded-3xl border border-sand p-5 sm:p-6 shadow-card space-y-4">
+          <h3 class="font-serif text-lg sm:text-xl text-pine">Ваша вкусовая палитра</h3>
+          <div id="chart-tastes" class="space-y-3.5">
+            <!-- Шкалы рендерятся через JS -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Сворачиваемый список последних записей (виден, если есть хотя бы 1 запись) -->
+      <section id="history-section" class="hidden bg-cream rounded-3xl border border-sand p-5 sm:p-6 shadow-card space-y-4">
+        <button
+          onclick="toggleHistory()"
+          class="w-full flex items-center justify-between text-left"
+          aria-expanded="false"
+          id="history-toggle-btn"
+        >
+          <span class="font-serif text-lg text-pine">
+            Последние записи <span id="history-count" class="text-sm font-sans text-pine-light ml-1"></span>
+          </span>
+          <svg id="history-chevron" class="w-5 h-5 text-pine-light transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="history-list" class="hidden space-y-2.5 pt-2 border-t border-sand/60">
+          <!-- Список записей рендерится через JS -->
+        </div>
+      </section>
+
+      <!-- Панель управления историей (без alert/confirm) -->
+      <div id="history-controls" class="hidden flex flex-col items-center gap-3 pt-1">
+        <div id="clear-confirm-box" class="hidden w-full bg-cream border border-sand rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span class="text-sm text-pine text-center sm:text-left">Удалить все сохранённые записи с этого устройства?</span>
+          <div class="flex items-center gap-2">
+            <button onclick="hideClearConfirm()" class="py-2 px-3.5 rounded-xl text-xs font-medium bg-linen text-pine hover:bg-sand/60 transition-colors">
+              Отмена
+            </button>
+            <button onclick="clearAllHistory()" class="py-2 px-3.5 rounded-xl text-xs font-medium bg-pine text-cream hover:bg-pine-light transition-colors">
+              Да, очистить
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="btn-clear-trigger"
+          onclick="showClearConfirm()"
+          class="text-xs font-medium text-pine-light hover:text-pine underline underline-offset-4 transition-colors py-1"
+        >
+          Очистить историю
+        </button>
+      </div>
+    </main>
+
+    <!-- Деликатный подвал о приватности -->
+    <footer class="text-center pt-2 pb-6">
+      <p class="text-xs text-pine-light/80 leading-relaxed">
+        Все ваши отметки хранятся только в памяти этого браузера и никуда не передаются.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-12 opacity-0 pointer-events-none transition-all duration-300 bg-pine text-cream text-sm font-medium px-5 py-3 rounded-2xl shadow-lg z-50"
+  >
+    Скопировано
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ДАННЫЕ ПРИЛОЖЕНИЯ: СОСТОЯНИЯ, ВКУСЫ, ПЕРЕВОДЫ И ПАТТЕРНЫ
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'tihaya_sila_decoder_v1';
+
+    // Шаг 1: 6 вариантов самоанализа желания
+    const STATES = [
+      {
+        id: 'hunger',
+        title: 'Реальный физический голод',
+        subtitle: '«Я давно не ел(а) — это честный голод в желудке»',
+        short: 'Физический голод',
+        isHunger: true,
+      },
+      {
+        id: 'fatigue',
+        title: 'Усталость и выгорание',
+        subtitle: '«Я вымотался(лась) за день — хочется выдохнуть и наградить себя»',
+        short: 'Усталость и выгорание',
+        isHunger: false,
+      },
+      {
+        id: 'sadness',
+        title: 'Грусть или нехватка тепла',
+        subtitle: '«Мне немного грустно, пусто или не хватает уюта»',
+        short: 'Грусть и нехватка тепла',
+        isHunger: false,
+      },
+      {
+        id: 'anxiety',
+        title: 'Тревога или раздражение',
+        subtitle: '«Внутри крутится напряжение, спешка или злость»',
+        short: 'Тревога и раздражение',
+        isHunger: false,
+      },
+      {
+        id: 'boredom',
+        title: 'Скука',
+        subtitle: '«Мне просто скучно — хочется переключиться или чем-то себя занять»',
+        short: 'Скука',
+        isHunger: false,
+      },
+      {
+        id: 'autopilot',
+        title: 'Вечерний автопилот',
+        subtitle: '«Особых эмоций нет — просто привычка что-то пожевать вечером»',
+        short: 'Вечерний автопилот',
+        isHunger: false,
+      },
+    ];
+
+    // Шаг 2: 7 вкусов с аккуратными минималистичными SVG-иконками
+    const TASTES = [
+      {
+        id: 'sweet',
+        title: 'Сладкое',
+        subtitle: 'Шоколад, десерты, конфеты',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      },
+      {
+        id: 'pastry',
+        title: 'Сдобное и мучное',
+        subtitle: 'Выпечка, хлеб, булки',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15c0-4.418 3.582-8 8-8s8 3.582 8 8v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm4-5l2 3m4-3l-2 3"/></svg>`,
+      },
+      {
+        id: 'fatty',
+        title: 'Жирное и сытное',
+        subtitle: 'Сыр, сливочное, жареное, колбаса',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5C12 3.5 6 10 6 14.5a6 6 0 0012 0C18 10 12 3.5 12 3.5z"/></svg>`,
+      },
+      {
+        id: 'salty',
+        title: 'Солёное',
+        subtitle: 'Снеки, соленья, чипсы',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4l6 8-6 8-6-8 6-8z"/></svg>`,
+      },
+      {
+        id: 'spicy',
+        title: 'Острое и пряное',
+        subtitle: 'Специи, пикантное',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.2-4.5 2.5-6 0 1.8 1 2.5 2 2.5C11.5 7 12 5 12 3z"/></svg>`,
+      },
+      {
+        id: 'sour',
+        title: 'Кислое и свежее',
+        subtitle: 'Цитрусы, ягоды, маринованное',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0-18v18M3 12h18"/></svg>`,
+      },
+      {
+        id: 'crunchy',
+        title: 'Хрустящее',
+        subtitle: 'Сухарики, орехи, яблоки, семечки',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12l4-4 4 4 4-4 4 4m-16 5l4-4 4 4 4-4 4 4"/></svg>`,
+      },
+    ];
+
+    /**
+     * Генератор осмысленного, глубокого перевода (Шаг 1 + Шаг 2)
+     * Соединяет эмоциональный/физический контекст и конкретный вкус.
+     */
+    function buildTranslation(stateId, tasteId) {
+      // Особая ветка: Реальный физический голод — уважаем сигнал тела, без чувства вины
+      if (stateId === 'hunger') {
+        const hungerTasteNotes = {
+          sweet: {
+            headline: 'Телу честно нужна энергия — и побыстрее',
+            text: 'Вы давно не ели, уровень глюкозы в крови просел, и мозг естественно просит самый быстрый источник топлива — сладкое. Здесь нет «слабой воли», это чистая физиология. Спокойно и без чувства вины поешьте полноценной тёплой еды, а кусочек сладкого, если захочется, оставьте на финал — так сытость будет ровной и долгой.',
+            action: 'Сделайте 3 спокойных выдоха, налейте полстакана тёплой воды и соберите себе нормальный ужин или перекус с белком — ешьте сидя и без спешки.',
+          },
+          pastry: {
+            headline: 'Организм просит спокойного, понятного топлива',
+            text: 'Когда между приёмами пищи проходит слишком много времени, тело часто тянется к сдобному и мучному — это быстрые углеводы, которые дают мгновенное ощущение наполненности. Пожалуйста, поешьте без упрёков к себе. Если добавить к хлебу или выпечке что-то белковое или овощи, голод уйдёт мягко и без тяжести.',
+            action: 'Опустите плечи, положите еду на красивую тарелку и первые два кусочка съешьте чуть медленнее обычного, чувствуя вкус и тепло.',
+          },
+          fatty: {
+            headline: 'Честный голод и запрос на глубокую сытость',
+            text: 'Тяга к жирному и сытному на фоне реального голода часто подсказывает, что в течение дня организму не хватило качественных белков и полезных жиров. Мозг ищет плотный ресурс, чтобы спокойно дотянуть до утра. Поешьте с удовольствием и без вины — сытная, спокойная еда сейчас действительно нужна телу.',
+            action: 'Прежде чем сесть за стол, сделайте один длинный выдох и разомкните зубы — спокойная нервная система усваивает плотную еду гораздо легче.',
+          },
+          salty: {
+            headline: 'Голод плюс нехватка влаги или минералов',
+            text: 'Вы действительно голодны, а запрос на солёное часто появляется, когда за день накопилось лёгкое обезвоживание или усталость надпочечников. Тело просит одновременно и энергии, и восстановления водно-солевого баланса. Поешьте нормальной еды без спешки — организм скажет спасибо.',
+            action: 'Выпейте не спеша несколько глотков чистой воды комнатной температуры, расправьте плечи и спокойно приготовьте себе ужин.',
+          },
+          spicy: {
+            headline: 'Телу нужна энергия и лёгкая встряска вкуса',
+            text: 'На фоне честного голода тяга к острому и пряному говорит о том, что рецепторы устали от однообразия, а пищеварению хочется тёплого, живого импульса. Позвольте себе спокойно поесть — тёплое блюдо со специями насытит гораздо лучше, чем случайные перекусы.',
+            action: 'Сделайте глубокий вдох через нос, медленно выдохните и выберите себе тёплую, ароматную еду, которую вы съедите сидя.',
+          },
+          sour: {
+            headline: 'Голод и желание свежести, ясности',
+            text: 'Организм честно просит еды, а кислый вкус подсказывает, что хочется не тяжести, а свежести и бодрящей ноты. Поешьте спокойно, не ругая себя за поздний час: лёгкий ужин с ягодами, цитрусом или свежими овощами идеально закроет этот сигнал.',
+            action: 'Сделайте паузу на 3 ровных дыхательных цикла, ополосните запястья прохладной водой и спокойно поешьте.',
+          },
+          crunchy: {
+            headline: 'Физический голод плюс остаточное напряжение дня',
+            text: 'Вы действительно проголодались, а желание именно похрустеть добавляет к голоду телесную потребность разрядить зажатую за день челюсть. Спокойно поешьте полноценную еду и добавьте к ней что-то хрустящее — например, свежие овощи, яблоко или горсть орехов.',
+            action: 'Перед едой мягко помассируйте точки у мочек ушей (жевательные мышцы) 20 секунд и сделайте два длинных выдоха.',
+          },
+        };
+        return hungerTasteNotes[tasteId];
+      }
+
+      // Базовые смыслы состояний (эмоциональные и привычные триггеры)
+      const stateContext = {
+        fatigue: {
+          prefix: 'После долгого дня ресурсы префронтальной коры на нуле, и нервная система ищет самый короткий путь к выдоху и награде.',
+          headline: 'Сигнал усталости, а не голода',
+        },
+        sadness: {
+          prefix: 'Когда внутри немного пусто или не хватает душевного тепла, психика пытается согреть вас самым доступным способом — через еду.',
+          headline: 'Запрос на тепло и бережное присутствие',
+        },
+        anxiety: {
+          prefix: 'Внутри накопилось напряжение и фоновая спешка — нервная система ищет быстрый способ «приглушить» тревогу через телесные ощущения.',
+          headline: 'Попытка сбросить внутреннее напряжение',
+        },
+        boredom: {
+          prefix: 'Мозгу не хватает живой смены впечатлений, и он предлагает самый привычный способ занять руки и получить быстрый дофамин.',
+          headline: 'Потребность в переключении, а не в еде',
+        },
+        autopilot: {
+          prefix: 'Вечером включается старая нейронная дорожка: «день закончен — пора что-то пожевать». Это не слабость, а просто отработанный рефлекс.',
+          headline: 'Привычный вечерний сценарий на автомате',
+        },
+      };
+
+      // Смыслы вкусов в контексте нервной системы
+      const tasteMeaning = {
+        sweet: {
+          text: 'Сладкое в таком состоянии работает как «быстрое одеяло»: оно на 15 минут приподнимает серотонин и даёт иллюзию уюта, но саму причину состояния не закрывает.',
+          action: 'Налейте себе чашку тёплого чая или воды, обхватите её обеими ладонями, опустите плечи и сделайте 4 медленных выдоха длиннее вдоха. После этого решите: хочется ли вам сладкого всё так же сильно.',
+        },
+        pastry: {
+          text: 'Сдобное и мучное даёт ощущение мягкости, наполненности и безопасности — словно «объятия изнутри». Тело просит не булку, а чувства защищённости и покоя.',
+          action: 'Приложите тёплую ладонь к центру груди, почувствуйте опору стоп на полу и сделайте 5 спокойных выдохов, мысленно разрешая себе сегодня больше ничего не успевать.',
+        },
+        fatty: {
+          text: 'Жирное и сытное нервная система использует как способ «заземлиться» и создать ощущение прочной, тяжёлой опоры, когда внутри слишком зыбко или истощённо.',
+          action: 'Встаньте ровно, почувствуйте вес тела в стопах, мягко стряхните кисти рук и сделайте 3 глубоких выдоха. Спросите себя: что сегодня забрало у меня больше всего сил?',
+        },
+        salty: {
+          text: 'Тяга к солёному часто сигналит об истощении ресурса, накопившейся усталости или банальной нехватке воды. Организм буквально просит восстановить внутренний баланс.',
+          action: 'Выпейте медленно стакан чистой тёплой или прохладной воды, разомкните зубы и дайте языку спокойно лечь на дно рта на 30 секунд.',
+        },
+        spicy: {
+          text: 'Острое и пряное — это запрос на яркий телесный импульс, когда день прошёл слишком пресно, напряжённо или в режиме «надо». Психика хочет снова почувствовать вкус жизни.',
+          action: 'Умойте лицо или ополосните запястья прохладной водой, откройте на минуту форточку и сделайте 4 свежих вдоха — это даст мозгу нужное переключение без перегрузки желудка.',
+        },
+        sour: {
+          text: 'Кислое и свежее мозг выбирает, когда в голове накопилась «вата» и информационный перегруз: хочется ясности, свежего воздуха и сброса дневной тяжести.',
+          action: 'Отведите взгляд от экранов, посмотрите в окно на самую дальнюю точку, сделайте 4 плавных выдоха и мягко потянитесь руками вверх.',
+        },
+        crunchy: {
+          text: 'Желание похрустеть почти всегда связано с зажатой за день жевательной мышцей и сдержанным напряжением. Тело пытается буквально «разгрызть» накопившийся стресс.',
+          action: 'Разомкните зубы, мягко опустите нижнюю челюсть, помассируйте круговыми движениями мышцы у мочек ушей 30 секунд и сделайте 3 длинных выдоха со звуком «ха-а».',
+        },
+      };
+
+      const s = stateContext[stateId];
+      const t = tasteMeaning[tasteId];
+
+      return {
+        headline: s.headline,
+        text: `${s.prefix} ${t.text}`,
+        action: t.action,
+      };
+    }
+
+    /**
+     * Анализ ведущего паттерна и готовая формулировка запроса (для вкладки «Мои паттерны»)
+     */
+    const PATTERN_PROFILES = {
+      fatigue: {
+        title: 'Вечерняя разрядка после перегруза',
+        explain: (tasteName) =>
+          `Чаще всего рука тянется к еде (особенно к категории «${tasteName.toLowerCase()}») не из-за голода, а на фоне дневного истощения. Когда в течение дня нет коротких пауз для восстановления, вечером мозг требует быстрой награды. Постепенно это закрепляет дисбаланс: усталость «лечится» едой, а настоящий отдых так и не наступает.`,
+        request: (tasteName) =>
+          `«Я замечаю, что вечерами часто ем из-за сильной усталости и выгорания, особенно тянет на ${tasteName.toLowerCase()}. Хочу научиться замечать перегруз раньше и найти бережные способы отдыхать и вознаграждать себя без еды».`,
+      },
+      sadness: {
+        title: 'Поиск тепла и внутренней опоры',
+        explain: (tasteName) =>
+          `Ваш ведущий сигнал — нехватка уюта, тепла или эмоциональной близости, которую психика чаще всего пытается восполнить через «${tasteName.toLowerCase()}». Еда даёт короткое ощущение утешения, но через полчаса грусть возвращается, иногда уже вместе с тяжестью. Здесь важна не дисциплина, а мягкая забота о своём эмоциональном состоянии.`,
+        request: (tasteName) =>
+          `«Когда мне грустно, пусто или не хватает тепла, я часто тянусь к еде (чаще всего к ${tasteName.toLowerCase()}). Хочу разобраться, какой именно поддержки мне сейчас не хватает и как я могу бережно давать её себе».`,
+      },
+      anxiety: {
+        title: 'Сброс зажатого напряжения',
+        explain: (tasteName) =>
+          `Чаще всего желание поесть (особенно «${tasteName.toLowerCase()}») запускается тревогой, спешкой или сдержанным раздражением. Жевание и яркий вкус временно отвлекают нервную систему от беспокойных мыслей, но само напряжение остаётся в теле. Чтобы вернуть баланс, важно научить тело сбрасывать стресс напрямую — через дыхание и телесную разрядку.`,
+        request: (tasteName) =>
+          `«Я отследил(а), что часто пытаюсь успокоить тревогу, спешку или раздражение с помощью еды (особенно тянет на ${tasteName.toLowerCase()}). Хочу освоить спокойные способы снижать внутреннее напряжение и проживать эмоции без заедания».`,
+      },
+      boredom: {
+        title: 'Переключение из скуки',
+        explain: (tasteName) =>
+          `Вечером еда (чаще всего «${tasteName.toLowerCase()}») выступает для вас быстрым способом сменить картинку и занять себя. Когда в конце дня не остаётся простых, приятных занятий для души, мозг выбирает самый доступный источник впечатлений на кухне.`,
+        request: (tasteName) =>
+          `«Вечерами я часто ем просто от скуки и желания переключиться, особенно тянет на ${tasteName.toLowerCase()}. Хочу понять, каких живых впечатлений мне не хватает и чем мягко наполнить вечернее время».`,
+      },
+      autopilot: {
+        title: 'Вечерний автопилот',
+        explain: (tasteName) =>
+          `За вашим желанием поесть чаще всего стоит не сильная эмоция, а устойчивая бытовая привычка — «вечерняя дорожка» к категории «${tasteName.toLowerCase()}». Хорошая новость в том, что автопилот проще всего менять: достаточно нескольких спокойных пауз перед кухней, чтобы вернуть себе осознанный выбор.`,
+        request: (tasteName) =>
+          `«Я заметил(а), что вечером часто ем на автопилоте, по привычке (чаще всего ${tasteName.toLowerCase()}), даже без особых эмоций и голода. Хочу мягко перестроить свой вечерний ритуал, чтобы он приносил спокойствие без лишней еды».`,
+      },
+      hunger: {
+        title: 'Нехватка ресурса днём',
+        explain: (tasteName) =>
+          `Большая часть ваших вечерних сигналов — это честный физический голод, особенно с тягой к категории «${tasteName.toLowerCase()}». Это важный знак: скорее всего, в течение дня вы едите слишком редко, на бегу или недобираете сытной еды, и к вечеру организм закономерно требует своё.`,
+        request: (tasteName) =>
+          `«Я отследил(а), что вечерами меня чаще всего накрывает настоящий физический голод (особенно тянет на ${tasteName.toLowerCase()}). Хочу выстроить более спокойный и сытный режим питания днём, чтобы к вечеру не оставаться без сил».`,
+      },
+    };
+
+    /**
+     * =========================================================================
+     * СОСТОЯНИЕ ПРИЛОЖЕНИЯ И РАБОТА С LOCALSTORAGE
+     * =========================================================================
+     */
+
+    let currentTab = 'decoder';
+    let currentStep = 1;
+    let selectedStateId = null;
+    let selectedTasteId = null;
+    let selectedPeriod = 7; // 7 или 30 дней
+    let isHistoryOpen = false;
+    let currentRequestText = '';
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (e) {
+        // Игнорируем ограничения приватного режима, если возникнут
+      }
+      updateEntriesBadge();
+    }
+
+    function addEntry(stateId, tasteId) {
+      const entries = loadEntries();
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        timestamp: Date.now(),
+        stateId,
+        tasteId,
+      };
+      entries.unshift(entry);
+      saveEntries(entries);
+    }
+
+    function deleteEntry(id) {
+      const entries = loadEntries().filter((e) => e.id !== id);
+      saveEntries(entries);
+      renderPatterns();
+      showToast('Запись удалена');
+    }
+
+    function clearAllHistory() {
+      saveEntries([]);
+      hideClearConfirm();
+      renderPatterns();
+      showToast('История очищена');
+    }
+
+    /**
+     * Загрузка реалистичных демо-данных за последние 3 недели (14 записей)
+     */
+    function loadDemoData() {
+      const now = Date.now();
+      const day = 24 * 60 * 60 * 1000;
+      const demo = [
+        { daysAgo: 0, hour: 21, min: 15, stateId: 'fatigue', tasteId: 'sweet' },
+        { daysAgo: 1, hour: 20, min: 40, stateId: 'anxiety', tasteId: 'crunchy' },
+        { daysAgo: 2, hour: 21, min: 50, stateId: 'fatigue', tasteId: 'pastry' },
+        { daysAgo: 3, hour: 19, min: 30, stateId: 'hunger', tasteId: 'fatty' },
+        { daysAgo: 4, hour: 22, min: 10, stateId: 'fatigue', tasteId: 'sweet' },
+        { daysAgo: 5, hour: 20, min: 25, stateId: 'autopilot', tasteId: 'crunchy' },
+        { daysAgo: 6, hour: 21, min: 05, stateId: 'sadness', tasteId: 'sweet' },
+        { daysAgo: 8, hour: 21, min: 45, stateId: 'fatigue', tasteId: 'sweet' },
+        { daysAgo: 10, hour: 20, min: 15, stateId: 'anxiety', tasteId: 'crunchy' },
+        { daysAgo: 12, hour: 19, min: 50, stateId: 'hunger', tasteId: 'salty' },
+        { daysAgo: 14, hour: 21, min: 30, stateId: 'fatigue', tasteId: 'pastry' },
+        { daysAgo: 16, hour: 22, min: 00, stateId: 'boredom', tasteId: 'salty' },
+        { daysAgo: 18, hour: 21, min: 10, stateId: 'fatigue', tasteId: 'sweet' },
+        { daysAgo: 20, hour: 20, min: 35, stateId: 'sadness', tasteId: 'fatty' },
+      ].map((item, idx) => {
+        const d = new Date(now - item.daysAgo * day);
+        d.setHours(item.hour, item.min, 0, 0);
+        return {
+          id: 'demo_' + idx + '_' + Date.now(),
+          timestamp: d.getTime(),
+          stateId: item.stateId,
+          tasteId: item.tasteId,
+        };
+      });
+
+      saveEntries(demo);
+      renderPatterns();
+      showToast('Загружен пример за 3 недели');
+    }
+
+    /**
+     * =========================================================================
+     * НАВИГАЦИЯ И ОТРИСОВКА ВКЛАДКИ «ДЕШИФРАТОР»
+     * =========================================================================
+     */
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabDecoder = document.getElementById('tab-decoder');
+      const tabPatterns = document.getElementById('tab-patterns');
+      const viewDecoder = document.getElementById('view-decoder');
+      const viewPatterns = document.getElementById('view-patterns');
+
+      if (tab === 'decoder') {
+        tabDecoder.className = 'py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 bg-pine text-cream shadow-sm';
+        tabDecoder.setAttribute('aria-selected', 'true');
+        tabPatterns.className = 'py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 text-pine-light hover:text-pine hover:bg-linen/70 flex items-center justify-center gap-2';
+        tabPatterns.setAttribute('aria-selected', 'false');
+        viewDecoder.classList.remove('hidden');
+        viewPatterns.classList.add('hidden');
+      } else {
+        tabPatterns.className = 'py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 bg-pine text-cream shadow-sm flex items-center justify-center gap-2';
+        tabPatterns.setAttribute('aria-selected', 'true');
+        tabDecoder.className = 'py-3 px-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 text-pine-light hover:text-pine hover:bg-linen/70';
+        tabDecoder.setAttribute('aria-selected', 'false');
+        viewPatterns.classList.remove('hidden');
+        viewDecoder.classList.add('hidden');
+        renderPatterns();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateEntriesBadge() {
+      const count = loadEntries().length;
+      const badge = document.getElementById('entries-badge');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderStates() {
+      const container = document.getElementById('states-list');
+      container.innerHTML = STATES.map(
+        (s) => `
+        <button
+          onclick="selectState('${s.id}')"
+          class="group w-full text-left p-4 sm:p-4.5 rounded-2xl border border-sand bg-white hover:border-sage hover:bg-sage-soft/35 transition-all duration-200 flex items-center justify-between gap-3 shadow-card"
+        >
+          <div class="space-y-1">
+            <div class="font-semibold text-sm sm:text-base text-pine group-hover:text-pine">${s.title}</div>
+            <div class="text-xs sm:text-sm text-pine-light leading-relaxed">${s.subtitle}</div>
+          </div>
+          <span class="shrink-0 w-7 h-7 rounded-full bg-linen group-hover:bg-sage group-hover:text-cream text-pine-light flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      `
+      ).join('');
+    }
+
+    function renderTastes() {
+      const container = document.getElementById('tastes-list');
+      container.innerHTML = TASTES.map(
+        (t) => `
+        <button
+          onclick="selectTaste('${t.id}')"
+          class="group w-full text-left p-4 rounded-2xl border border-sand bg-white hover:border-sage hover:bg-sage-soft/35 transition-all duration-200 flex items-start gap-3.5 shadow-card"
+        >
+          <span class="shrink-0 w-10 h-10 rounded-xl bg-linen group-hover:bg-sage group-hover:text-cream text-sage flex items-center justify-center transition-colors mt-0.5">
+            ${t.icon}
+          </span>
+          <div class="space-y-0.5">
+            <div class="font-semibold text-sm sm:text-base text-pine">${t.title}</div>
+            <div class="text-xs text-pine-light leading-snug">${t.subtitle}</div>
+          </div>
+        </button>
+      `
+      ).join('');
+    }
+
+    function selectState(stateId) {
+      selectedStateId = stateId;
+      goToStep(2);
+    }
+
+    function selectTaste(tasteId) {
+      selectedTasteId = tasteId;
+      addEntry(selectedStateId, selectedTasteId);
+      renderResult();
+      goToStep(3);
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      document.getElementById('step-1').classList.toggle('hidden', step !== 1);
+      document.getElementById('step-2').classList.toggle('hidden', step !== 2);
+      document.getElementById('step-3').classList.toggle('hidden', step !== 3);
+
+      // Обновляем точки прогресса
+      const dots = [1, 2, 3].map((i) => document.getElementById(`step-dot-${i}`));
+      dots.forEach((dot, idx) => {
+        const s = idx + 1;
+        if (s === step) {
+          dot.className = 'h-2 w-8 rounded-full bg-sage transition-all duration-300';
+        } else if (s < step) {
+          dot.className = 'h-2 w-2 rounded-full bg-sage/60 transition-all duration-300';
+        } else {
+          dot.className = 'h-2 w-2 rounded-full bg-sand transition-all duration-300';
+        }
+      });
+
+      const labels = {
+        1: 'Шаг 1 из 3 · Самоанализ',
+        2: 'Шаг 2 из 3 · Вкусовая палитра',
+        3: 'Шаг 3 из 3 · Персональный перевод',
+      };
+      document.getElementById('step-label').textContent = labels[step];
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderResult() {
+      const stateObj = STATES.find((s) => s.id === selectedStateId);
+      const tasteObj = TASTES.find((t) => t.id === selectedTasteId);
+      const res = buildTranslation(selectedStateId, selectedTasteId);
+
+      document.getElementById('result-tags').innerHTML = `
+        <span class="text-xs font-medium px-3 py-1 rounded-full bg-linen text-pine border border-sand/70">${stateObj.short}</span>
+        <span class="text-xs font-medium px-3 py-1 rounded-full bg-amber-soft text-pine border border-amber/25">${tasteObj.title}</span>
+      `;
+      document.getElementById('result-headline').textContent = res.headline;
+      document.getElementById('result-translation').textContent = res.text;
+      document.getElementById('result-action').textContent = res.action;
+    }
+
+    function resetDecoder() {
+      selectedStateId = null;
+      selectedTasteId = null;
+      goToStep(1);
+    }
+
+    /**
+     * =========================================================================
+     * ОТРИСОВКА ВКЛАДКИ «МОИ ПАТТЕРНЫ» (СТАТИСТИКА И АНАЛИЗ)
+     * =========================================================================
+     */
+
+    function setPeriod(days) {
+      selectedPeriod = days;
+      const btn7 = document.getElementById('period-7');
+      const btn30 = document.getElementById('period-30');
+
+      if (days === 7) {
+        btn7.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all bg-sage-soft text-pine';
+        btn30.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-pine-light hover:text-pine';
+      } else {
+        btn30.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all bg-sage-soft text-pine';
+        btn7.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-pine-light hover:text-pine';
+      }
+      renderPatterns();
+    }
+
+    function renderPatterns() {
+      const allEntries = loadEntries();
+      const cutoff = Date.now() - selectedPeriod * 24 * 60 * 60 * 1000;
+      const filtered = allEntries.filter((e) => e.timestamp >= cutoff);
+
+      const emptyBox = document.getElementById('patterns-empty');
+      const contentBox = document.getElementById('patterns-content');
+      const historySection = document.getElementById('history-section');
+      const historyControls = document.getElementById('history-controls');
+
+      // Показываем историю и кнопку очистки, если есть хотя бы 1 запись вообще
+      if (allEntries.length > 0) {
+        historySection.classList.remove('hidden');
+        historyControls.classList.remove('hidden');
+        renderHistoryList(allEntries);
+      } else {
+        historySection.classList.add('hidden');
+        historyControls.classList.add('hidden');
+        hideClearConfirm();
+      }
+
+      // Если записей за выбранный период меньше 3 — показываем тёплое пояснение
+      if (filtered.length < 3) {
+        emptyBox.classList.remove('hidden');
+        contentBox.classList.add('hidden');
+        const remain = 3 - filtered.length;
+        const word = remain === 1 ? 'отметка' : 'отметки';
+        document.getElementById('empty-count-text').textContent =
+          filtered.length === 0
+            ? `За последние ${selectedPeriod} дней пока нет отметок. Чтобы увидеть свой паттерн и готовую формулировку запроса, нужно хотя бы 3 записи.`
+            : `За последние ${selectedPeriod} дней у вас ${filtered.length} ${filtered.length === 1 ? 'отметка' : 'отметки'}. Для точного рисунка нужна ещё ${remain} ${word}.`;
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      contentBox.classList.remove('hidden');
+
+      const total = filtered.length;
+      document.getElementById('stats-total-pill').textContent = `${total} ${pluralizeEntries(total)} за ${selectedPeriod} дн.`;
+
+      // Подсчёт состояний
+      const stateCounts = {};
+      const tasteCounts = {};
+      let hungerCount = 0;
+
+      filtered.forEach((e) => {
+        stateCounts[e.stateId] = (stateCounts[e.stateId] || 0) + 1;
+        tasteCounts[e.tasteId] = (tasteCounts[e.tasteId] || 0) + 1;
+        if (e.stateId === 'hunger') hungerCount++;
+      });
+
+      const emotionalCount = total - hungerCount;
+      const hungerPct = Math.round((hungerCount / total) * 100);
+      const emotionalPct = 100 - hungerPct;
+
+      document.getElementById('hunger-balance-note').textContent =
+        `Реальный голод: ${hungerPct}% · Эмоциональные и привычные сигналы: ${emotionalPct}%`;
+
+      // Сортировка состояний и вкусов по убыванию
+      const sortedStates = Object.entries(stateCounts)
+        .map(([id, count]) => ({ ...STATES.find((s) => s.id === id), count }))
+        .filter((x) => x.id)
+        .sort((a, b) => b.count - a.count);
+
+      const sortedTastes = Object.entries(tasteCounts)
+        .map(([id, count]) => ({ ...TASTES.find((t) => t.id === id), count }))
+        .filter((x) => x.id)
+        .sort((a, b) => b.count - a.count);
+
+      // Отрисовка шкал состояний
+      document.getElementById('chart-states').innerHTML = sortedStates
+        .map((item) => {
+          const pct = Math.round((item.count / total) * 100);
+          const barColor = item.isHunger ? 'bg-sage' : 'bg-pine';
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-pine">${item.short}</span>
+                <span class="text-xs font-medium text-pine-light">${pct}% (${item.count})</span>
+              </div>
+              <div class="w-full h-2.5 bg-linen rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Отрисовка шкал вкусов
+      document.getElementById('chart-tastes').innerHTML = sortedTastes
+        .map((item) => {
+          const pct = Math.round((item.count / total) * 100);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-pine">${item.title}</span>
+                <span class="text-xs font-medium text-pine-light">${pct}% (${item.count})</span>
+              </div>
+              <div class="w-full h-2.5 bg-linen rounded-full overflow-hidden">
+                <div class="h-full bg-amber rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Определяем ведущий паттерн:
+      // Берём самый частый эмоциональный/привычный триггер, а если реального голода >= 60%, то «Нехватка ресурса днём»
+      const topEmotional = sortedStates.find((s) => !s.isHunger);
+      const dominantStateId = hungerPct >= 60 || !topEmotional ? 'hunger' : topEmotional.id;
+      const topTaste = sortedTastes[0];
+      const profile = PATTERN_PROFILES[dominantStateId];
+
+      document.getElementById('pattern-title').textContent = profile.title;
+      document.getElementById('pattern-description').textContent = profile.explain(topTaste.title);
+      currentRequestText = profile.request(topTaste.title);
+      document.getElementById('pattern-request').textContent = currentRequestText;
+    }
+
+    function renderHistoryList(entries) {
+      document.getElementById('history-count').textContent = `(${entries.length})`;
+      const list = document.getElementById('history-list');
+      const recent = entries.slice(0, 25);
+
+      list.innerHTML = recent
+        .map((e) => {
+          const st = STATES.find((s) => s.id === e.stateId);
+          const ts = TASTES.find((t) => t.id === e.tasteId);
+          const dateStr = formatDateTime(e.timestamp);
+          return `
+            <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-xl bg-white border border-sand/60">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs text-pine-light">${dateStr}</div>
+                <div class="text-sm text-pine font-medium truncate">
+                  ${st ? st.short : ''} <span class="text-sand mx-1">·</span> <span class="text-amber">${ts ? ts.title : ''}</span>
+                </div>
+              </div>
+              <button
+                onclick="deleteEntry('${e.id}')"
+                title="Удалить запись"
+                aria-label="Удалить запись"
+                class="shrink-0 w-8 h-8 rounded-lg text-pine-light/70 hover:text-pine hover:bg-linen flex items-center justify-center transition-colors"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleHistory() {
+      isHistoryOpen = !isHistoryOpen;
+      document.getElementById('history-list').classList.toggle('hidden', !isHistoryOpen);
+      document.getElementById('history-chevron').style.transform = isHistoryOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      document.getElementById('history-toggle-btn').setAttribute('aria-expanded', String(isHistoryOpen));
+    }
+
+    function showClearConfirm() {
+      document.getElementById('clear-confirm-box').classList.remove('hidden');
+      document.getElementById('btn-clear-trigger').classList.add('hidden');
+    }
+
+    function hideClearConfirm() {
+      document.getElementById('clear-confirm-box').classList.add('hidden');
+      document.getElementById('btn-clear-trigger').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (КОПИРОВАНИЕ, TOAST, ФОРМАТИРОВАНИЕ)
+     * =========================================================================
+     */
+
+    function copyRequestText() {
+      if (!currentRequestText) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = currentRequestText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Скопировано');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-12', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2200);
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const day = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      return `${day}, ${time}`;
+    }
+function pluralizeEntries(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'запись';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'записи';
+      return 'записей';
+    }
+
+    // Инициализация при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStates();
+      renderTastes();
+      updateEntriesBadge();
+    });
+  </script>
+</body>
+</html>
